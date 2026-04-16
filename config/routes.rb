@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   devise_for :users
-  get 'inertia-example', to: 'inertia_example#index'
+  get "inertia-example", to: "inertia_example#index"
   root "pages#home"
   get "pages/home"
 
