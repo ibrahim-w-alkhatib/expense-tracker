@@ -1,8 +1,10 @@
 Rails.application.routes.draw do
-  devise_for :users
-  get "inertia-example", to: "inertia_example#index"
+  devise_for :users, controllers: {
+    sessions: "users/sessions",
+    registrations: "users/registrations"
+  }
+
   root "pages#home"
-  get "pages/home"
 
   get "up" => "rails/health#show", as: :rails_health_check
 end
