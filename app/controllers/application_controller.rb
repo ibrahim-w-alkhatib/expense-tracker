@@ -3,5 +3,5 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   inertia_share flash: -> { { notice: flash.notice, alert: flash.alert } }
-  inertia_share current_user: -> { current_user&.as_json(only: [:id, :email]) }
+  inertia_share current_user: -> { current_user&.as_json(only: [ :id, :email ]) }
 end
