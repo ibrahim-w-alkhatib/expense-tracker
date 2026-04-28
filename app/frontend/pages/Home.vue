@@ -15,18 +15,6 @@
           Sign out
         </Link>
       </div>
-      <UAlert
-        v-if="page.props.flash.notice"
-        color="success"
-        :title="page.props.flash.notice"
-        class="mb-4"
-      />
-      <UAlert
-        v-if="page.props.flash.alert"
-        color="error"
-        :title="page.props.flash.alert"
-        class="mb-4"
-      />
 
       <div class="flex justify-between items-center mb-4">
         <h2 class="text-xl font-semibold text-highlighted">Your Wallets</h2>
@@ -39,6 +27,14 @@
         <UCard v-for="wallet in wallets" :key="wallet.id">
           <div class="flex justify-between items-center">
             <h3 class="text-lg font-semibold text-highlighted">{{ wallet.name }}</h3>
+            <div class="flex gap-2">
+              <UButton size="xs" color="neutral" variant="outline" @click="startEditing(wallet)">
+                Edit
+              </UButton>
+              <UButton size="xs" color="error" variant="outline" @click="startDeleting(wallet)">
+                Delete
+              </UButton>
+            </div>
           </div>
           <p class="mt-2 text-2xl font-bold" :class="wallet.balance >= 0 ? 'text-emerald-600' : 'text-red-600'">
             {{ formatAmount(wallet.balance) }} JOD
@@ -56,7 +52,7 @@
             <h3 class="text-lg font-semibold text-highlighted mb-4">Create New Wallet</h3>
             <form @submit.prevent="submitWallet">
               <UInput
-                v-model="walletForm.name"
+                v-model="walletForm.wallet.name"
                 placeholder="Wallet name (e.g., Main, Business Fund)"
                 class="mb-4"
                 />
@@ -72,22 +68,126 @@
           </div>
         </template>
       </UModal>
-      
+
+      <UModal v-model:open="showEditModal">
+        <template #content>
+          <div class="p-6">
+            <h3 class="text-lg font-semibold text-highlighted mb-4">Rename Wallet</h3>
+            <form @submit.prevent="submitEdit">
+              <UInput
+                v-model="editForm.wallet.name"
+                placeholder="New wallet name"
+                class="mb-4"
+              />
+              <div class="flex justify-end gap-2">
+                <UButton color="neutral" variant="outline" @click="editingWallet = null">
+                  Cancel
+                </UButton>
+                <UButton type="submit" color="primary" :loading="editForm.processing">
+                  Save
+                </UButton>
+              </div>
+            </form>
+          </div>
+        </template>
+      </UModal>
+
+      <UModal v-model:open="showDeleteModal">
+        <template #content>
+          <div class="p-6">
+            <h3 class="text-lg font-semibold text-highlighted mb-4">Delete Wallet</h3>
+            <p class="text-muted mb-4">
+              Are you sure you want to delete <strong>{{ deletingWallet?.name }}</strong>?
+              All transactions in this wallet will be permanently deleted.
+            </p>
+            <div class="flex justify-end gap-2">
+              <UButton color="neutral" variant="outline" @click="deletingWallet = null">
+                Cancel
+              </UButton>
+              <UButton color="error" @click="submitDelete">
+                Delete
+              </UButton>
+            </div>
+          </div>
+        </template>
+      </UModal>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useForm, Link, usePage } from '@inertiajs/vue3'
+import { computed, ref, watch } from 'vue'
+import { useForm, Link, usePage, router } from '@inertiajs/vue3'
+
+defineProps({
+  wallets: Array
+})
 
 const page = usePage()
 
-  defineProps({
-    wallets: Array
-  })
+const toast = useToast()
+
+router.on('success', () => {
+  const flash = page.props.flash
+  if (flash.notice) {
+    toast.add({ title: flash.notice, color: 'success' })
+  }
+  if (flash.alert) {
+    toast.add({ title: flash.alert, color: 'error' })
+  }
+})
 
 const showCreateModal = ref(false)
+
+const editingWallet = ref(null)
+
+const deletingWallet = ref(null)
+
+const editForm = useForm({
+  wallet:  {
+    name: ''
+  }
+})
+
+const startEditing = (wallet) => {
+  editingWallet.value = wallet
+  editForm.wallet.name = wallet.name
+}
+
+const showEditModal = computed({
+  get: () => editingWallet.value !== null,
+  set: (value) => {
+    if (!value) editingWallet.value = null
+  }
+})
+
+const submitEdit = () => {
+  editForm.patch(`/wallets/${editingWallet.value.id}`, {
+    onSuccess: () => {
+      editingWallet.value = null
+      editForm.reset()
+    }
+  })
+}
+
+const startDeleting = (wallet) => {
+  deletingWallet.value = wallet
+}
+
+const submitDelete = () => {
+  router.delete(`/wallets/${deletingWallet.value.id}`, {
+    onSuccess: () => {
+      deletingWallet.value = null
+    }
+  })
+}
+
+const showDeleteModal = computed({
+  get: () => deletingWallet.value !== null,
+  set: (value) => {
+    if (!value) deletingWallet.value = null
+  }
+})
 
 const walletForm = useForm({
   wallet: {
@@ -104,10 +204,11 @@ const submitWallet = () => {
   })
 }
 
-  const formatAmount = (amount) => {
-    return Number(amount).toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })
-  }
+const formatAmount = (amount) => {
+  return Number(amount).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })
+}
+
 </script>

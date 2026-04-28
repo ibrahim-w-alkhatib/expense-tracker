@@ -4,7 +4,7 @@ Rails.application.routes.draw do
     registrations: "users/registrations"
   }
 
-  resources :wallets, only: [ :create ]
+  resources :wallets, only: [ :create, :update, :destroy ]
 
   root "pages#home"
 

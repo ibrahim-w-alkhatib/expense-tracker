@@ -7,8 +7,23 @@ class WalletsController < ApplicationController
     if wallet.save
       redirect_to root_path, notice: "Wallet created!"
     else
-      redirect_to root_path, notice: wallet.errors.full_messages.join(", ")
+      redirect_to root_path, alert: wallet.errors.full_messages.join(", ")
     end
+  end
+
+  def update
+    wallet = current_user.wallets.find(params[:id])
+    if wallet.update(wallet_params)
+      redirect_to root_path, notice: "Wallet updated!"
+    else
+      redirect_to root_path, alert: wallet.errors.full_messages.join(", ")
+    end
+  end
+
+  def destroy 
+    wallet = current_user.wallets.find(params[:id])
+    wallet.destroy
+    redirect_to root_path, notice: "Wallet deleted!"
   end
 
   private
