@@ -20,7 +20,7 @@ class WalletsController < ApplicationController
     end
   end
 
-  def destroy 
+  def destroy
     wallet = current_user.wallets.find(params[:id])
     wallet.destroy
     redirect_to root_path, notice: "Wallet deleted!"

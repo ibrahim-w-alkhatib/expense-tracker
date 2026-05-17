@@ -1,6 +1,10 @@
 <template>
   <div class="min-h-screen bg-gray-50 p-8">
     <div class="max-w-4xl mx-auto">
+      <Link href="/categories" class="text-sm text-muted hover:underline">
+        Categories →
+      </Link>
+      
       <div class="flex justify-between items-center mb-8">
         <div>
           <h1 class="text-3xl font-bold text-highlighted">Expense Tracker 💰</h1>
