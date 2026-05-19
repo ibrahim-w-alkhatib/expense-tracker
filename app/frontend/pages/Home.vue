@@ -50,6 +50,87 @@
         <p class="text-lg">No wallets yet. Create one to get started!</p>
       </div>
 
+      <div class="mt-8 mb-4">
+        <h2 class="text-xl font-semibold text-highlighted">Quick Add Transaction</h2>
+      </div>
+
+      <UCard>
+        <div class="flex gap-2 mb-4">
+          <UButton
+            :color="transactionForm.transaction.transaction_type === 'expense' ? 'primary' : 'neutral'"
+            :variant="transactionForm.transaction.transaction_type === 'expense' ? 'solid' : 'outline'"
+            @click="transactionForm.transaction.transaction_type = 'expense'"
+          >
+            Expense
+          </UButton>
+          <UButton
+            :color="transactionForm.transaction.transaction_type === 'income' ? 'primary' : 'neutral'"
+            :variant="transactionForm.transaction.transaction_type === 'income' ? 'solid' : 'outline'"
+            @click="transactionForm.transaction.transaction_type = 'income'"
+          >
+            Income
+          </UButton>
+        </div>
+
+        <UInput
+          v-model="transactionForm.transaction.description"
+          placeholder="Description (e.g., Groceries)"
+          class="mb-4"
+        />
+        <UInput
+          v-model="transactionForm.transaction.amount"
+          type="number"
+          placeholder="Amount"
+          class="mb-4"
+        />
+        <UInput
+          v-model="transactionForm.transaction.date"
+          type="date"
+          class="mb-4"
+        />
+
+        <p class="text-sm text-muted mb-2">Wallet</p>
+        <div class="flex flex-wrap gap-2 mb-4">
+          <UButton
+            v-for="wallet in wallets"
+            :key="wallet.id"
+            :color="transactionForm.transaction.wallet_id === wallet.id ? 'primary' : 'neutral'"
+            :variant="transactionForm.transaction.wallet_id === wallet.id ? 'solid' : 'outline'"
+            @click="transactionForm.transaction.wallet_id = wallet.id"
+          >
+            {{ wallet.name }}
+          </UButton>
+        </div>
+
+        <div v-if="transactionForm.transaction.transaction_type === 'expense'">
+          <div class="flex flex-wrap gap-2 mb-4">
+            <UButton
+              v-for="category in categories"
+              :key="category.id"
+              :color="transactionForm.transaction.category_id === category.id ? 'primary' : 'neutral'"
+              :variant="transactionForm.transaction.category_id === category.id ? 'solid' : 'outline'"
+              @click="transactionForm.transaction.category_id = category.id"
+            >
+              {{ category.name }}
+            </UButton>
+          </div>
+
+          <UInput
+            v-model="transactionForm.transaction.spent_by"
+            placeholder="Spent by (e.g., Sara)"
+            class="mb-4"
+          />
+        </div>
+
+        <UButton
+          color="primary"
+          :loading="transactionForm.processing"
+          @click="submitTransaction"
+        >
+          Add transaction
+        </UButton>
+      </UCard>
+
       <UModal v-model:open="showCreateModal">
         <template #content>
           <div class="p-6">
@@ -124,7 +205,8 @@ import { computed, ref, watch } from 'vue'
 import { useForm, Link, usePage, router } from '@inertiajs/vue3'
 
 defineProps({
-  wallets: Array
+  wallets: Array,
+  categories: Array
 })
 
 const page = usePage()
@@ -215,4 +297,23 @@ const formatAmount = (amount) => {
   })
 }
 
+const transactionForm = useForm({
+  transaction: {
+    description: '',
+    amount: '',
+    date: new Date().toISOString().split('T')[0],
+    transaction_type: 'expense',
+    wallet_id: '',
+    category_id: '',
+    spent_by: ''
+  }
+})
+
+const submitTransaction = () => {
+  transactionForm.post('/transactions', {
+    onSuccess: () => {
+      transactionForm.reset()
+    }
+  })
+}
 </script>

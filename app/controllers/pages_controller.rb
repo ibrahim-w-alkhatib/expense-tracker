@@ -11,8 +11,13 @@ class PagesController < ApplicationController
       }
     end
 
+    categories = current_user.categories.map do |category|
+      { id: category.id, name: category.name, color: category.color }
+    end
+
     render inertia: "Home", props: {
-      wallets: wallets
+      wallets: wallets,
+      categories: categories
     }
   end
 end
