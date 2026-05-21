@@ -16,7 +16,7 @@ class TransactionsController < ApplicationController
     end
 
     categories = current_user.categories.map { |c| { id: c.id, name: c.name } }
-    
+
     render inertia: "Transactions/Index", props: {
       transactions: transactions,
       categories: categories
