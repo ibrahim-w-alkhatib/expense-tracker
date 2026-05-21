@@ -6,7 +6,7 @@ Rails.application.routes.draw do
 
   resources :wallets, only: [ :create, :update, :destroy ]
   resources :categories, only: [ :index, :create, :update, :destroy ]
-  resources :transactions, only: [ :create, :update, :destroy ]
+  resources :transactions, only: [ :index, :create, :update, :destroy ]
 
   root "pages#home"
 

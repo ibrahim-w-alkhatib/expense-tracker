@@ -4,6 +4,10 @@
       <Link href="/categories" class="text-sm text-muted hover:underline">
         Categories →
       </Link>
+
+      <Link href="/transactions" class="text-sm text-muted hover:underline ml-4">
+        Transactions →
+      </Link>
       
       <div class="flex justify-between items-center mb-8">
         <div>
